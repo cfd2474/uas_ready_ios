@@ -7,6 +7,7 @@
 
 import Foundation
 import CoreLocation
+import MapKit
 
 @MainActor
 final class LocationService: NSObject, CLLocationManagerDelegate {
@@ -80,21 +81,18 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
 
     private func reverseGeocode(lat: Double, lon: Double) async -> String {
         let fallback = String(format: "%.4f° N, %.4f° W", lat, abs(lon))
-        let geocoder = CLGeocoder()
         let location = CLLocation(latitude: lat, longitude: lon)
-        guard let placemarks = try? await geocoder.reverseGeocodeLocation(location),
-              let placemark = placemarks.first else {
-            return fallback
+        guard let request = MKReverseGeocodingRequest(location: location) else { return fallback }
+
+        let mapItems: [MKMapItem] = await withCheckedContinuation { continuation in
+            request.getMapItems { items, _ in
+                continuation.resume(returning: items ?? [])
+            }
         }
-        let city = placemark.locality ?? placemark.subAdministrativeArea
-        // CLPlacemark.administrativeArea is already the state code (e.g. "CA") in the US.
-        let stateCode = placemark.administrativeArea
-        switch (city, stateCode) {
-        case let (c?, s?): return "\(c), \(s)"
-        case let (c?, nil): return c
-        case let (nil, s?): return s
-        default: return fallback
-        }
+
+        guard let representations = mapItems.first?.addressRepresentations else { return fallback }
+        // cityWithContext yields "City, ST" in the US (e.g. "Corona, CA").
+        return representations.cityWithContext ?? representations.cityName ?? fallback
     }
 
     // MARK: - CLLocationManagerDelegate
