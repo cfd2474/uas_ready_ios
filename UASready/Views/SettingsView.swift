@@ -8,6 +8,11 @@
 
 import SwiftUI
 
+/// Pilot-in-command responsibility disclaimer, shown during onboarding and in Settings.
+enum SafetyDisclaimer {
+    static let text = "UASReady is a decision-support aid only. It does not replace the remote pilot in command's responsibility to comply with 14 CFR Part 107, verify NOTAMs and TFRs through official FAA channels, independently assess conditions, and exercise final go/no-go judgment. Telemetry and assessments may be incomplete, delayed, or inaccurate."
+}
+
 struct SettingsView: View {
     @Bindable var model: AppModel
 
@@ -56,11 +61,20 @@ struct SettingsView: View {
                     .labelsHidden()
                 }
 
+                Section("Safety Disclaimer") {
+                    Text(SafetyDisclaimer.text)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
                 Section("About") {
                     LabeledContent("App", value: "UASReady")
                     LabeledContent("Version", value: appVersion)
                     LabeledContent("Safety Engine", value: "100% Deterministic")
                     LabeledContent("Data Sources", value: "Open-Meteo · NOAA SWPC · FAA")
+                    Text("Weather data by Open-Meteo.com (CC BY 4.0). Space weather by NOAA SWPC. Airspace boundaries via FAA aeronautical data services.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
                 }
             }
             .navigationTitle("Settings")

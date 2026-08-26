@@ -17,7 +17,7 @@ struct RootView: View {
             if showSplash {
                 SplashView()
                     .task {
-                        try? await Task.sleep(for: .seconds(3))
+                        try? await Task.sleep(for: .seconds(1.5))
                         withAnimation(.easeOut(duration: 0.4)) {
                             showSplash = false
                         }
@@ -50,7 +50,7 @@ struct RootView: View {
     }
 }
 
-/// In-app splash shown for 3 seconds after launch. Matches the system launch screen
+/// In-app splash shown for 1.5 seconds after launch. Matches the system launch screen
 /// (LaunchIcon on LaunchBackground) exactly, so the hand-off is seamless.
 struct SplashView: View {
     var body: some View {
@@ -212,6 +212,12 @@ struct PilotSelectionView: View {
                     .buttonStyle(.plain)
                 }
             }
+
+            Text(SafetyDisclaimer.text)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
             Spacer()
         }
         .padding(24)
